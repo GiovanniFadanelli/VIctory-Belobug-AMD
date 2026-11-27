@@ -40,7 +40,7 @@ if ($CaptureFrames) {
 }
 foreach ($k in $More.Keys) { $settings[$k] = $More[$k] }
 $pairs = ($settings.GetEnumerator() | ForEach-Object { "'{0}'='{1}'" -f $_.Key, ($_.Value -replace "'", "''") }) -join ';'
-$paths = ''
+$paths = '$env:NO_COLOR=''1'';'
 foreach ($p in 'VICTORY_CONFIG', 'VICTORY_GAME_DIR', 'VICTORY_CACHE_DIR', 'VICTORY_DATA_DIR') {
     $v = [Environment]::GetEnvironmentVariable($p)
     if ($v) { $paths += "`$env:$p='$($v -replace "'", "''")';" }
