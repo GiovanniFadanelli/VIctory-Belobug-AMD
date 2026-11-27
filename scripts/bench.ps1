@@ -18,6 +18,8 @@ param(
     [string]$Keys = '20:Enter,26:Enter,32:Enter,38:Enter,44:Enter,50:Enter',
     [string]$CaptureFrames = '',
     [hashtable]$More = @{},
+    [ValidateSet('diag', 'release')][string]$Build = 'release',
+    [ValidateSet('series-x', 'series-s')][string]$Console = 'series-s',
     [string]$Out = ''
 )
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..')
@@ -43,7 +45,7 @@ foreach ($p in 'VICTORY_CONFIG', 'VICTORY_GAME_DIR', 'VICTORY_CACHE_DIR', 'VICTO
     $v = [Environment]::GetEnvironmentVariable($p)
     if ($v) { $paths += "`$env:$p='$($v -replace "'", "''")';" }
 }
-$command = "$paths & '$repo\scripts\play.ps1' -Exe '$($Exe -replace "'", "''")' -More @{$pairs}"
+$command = "$paths & '$repo\scripts\play.ps1' -Exe '$($Exe -replace "'", "''")' -Build $Build -Console $Console -More @{$pairs}"
 $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
 $started = Get-Date
 $p = Start-Process powershell -ArgumentList '-NoProfile', '-EncodedCommand', $encoded -PassThru -WindowStyle Minimized `
