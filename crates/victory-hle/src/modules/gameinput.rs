@@ -1446,6 +1446,8 @@ mod host {
                     // SAFETY: plain queries.
                     .filter(|&vk| unsafe { GetAsyncKeyState(i32::from(vk)) } < 0)
                     .collect();
+                #[cfg(feature = "diagnostics")]
+                log_presses(&held);
                 down.extend(held);
             }
             down.into_iter()
@@ -1627,6 +1629,24 @@ mod host {
             .filter(|&&(from, to, _)| (from..to).contains(&now))
             .map(|&(_, _, vk)| vk)
             .collect()
+    }
+
+    /// Debugging aid: `VICTORY_KEYS_LOG=1` logs each key the user presses with
+    /// its time on `VICTORY_KEYS`' clock, to write a route down for scripting.
+    #[cfg(feature = "diagnostics")]
+    fn log_presses(held: &[u8]) {
+        static ON: LazyLock<bool> = LazyLock::new(|| std::env::var_os("VICTORY_KEYS_LOG").is_some());
+        static LAST: std::sync::Mutex<Vec<u8>> = std::sync::Mutex::new(Vec::new());
+        static START: LazyLock<Instant> = LazyLock::new(Instant::now);
+        if !*ON {
+            return;
+        }
+        let at = START.elapsed().as_secs_f64();
+        let mut last = LAST.lock().unwrap();
+        for vk in held.iter().filter(|vk| !last.contains(vk)) {
+            tracing::info!(target: "victory_keys", "key pressed {at:.2}:{vk:#04x}");
+        }
+        *last = held.to_vec();
     }
 
     /// The foreground window if it belongs to our process.
