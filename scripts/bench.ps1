@@ -48,7 +48,7 @@ foreach ($p in 'VICTORY_CONFIG', 'VICTORY_GAME_DIR', 'VICTORY_CACHE_DIR', 'VICTO
 $command = "$paths & '$repo\scripts\play.ps1' -Exe '$($Exe -replace "'", "''")' -Build $Build -Console $Console -More @{$pairs}"
 $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
 $started = Get-Date
-$p = Start-Process powershell -ArgumentList '-NoProfile', '-EncodedCommand', $encoded -PassThru -WindowStyle Minimized `
+$p = Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encoded -PassThru -WindowStyle Minimized `
     -RedirectStandardOutput $stdout -RedirectStandardError $log
 
 # Every process under the one started here, by parent id.
