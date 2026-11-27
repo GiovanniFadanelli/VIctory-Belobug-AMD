@@ -10,7 +10,8 @@ param(
     [switch]$Shots,
     [string]$Keys = '20:Enter,26:Enter',
     [double]$From = 120,
-    [double]$To = 220
+    [double]$To = 220,
+    [string]$Victory = ''
 )
 $data = 'D:\My Project\victory-data'
 $saves = Join-Path $data 'perf-data\7952987A\saves'
@@ -23,4 +24,4 @@ $settings = @{
 if ($Shots) { $settings.VICTORY_CAPTURE_WORLD = '1'; $settings.VICTORY_CAPTURE_WORLD_ALSO = '300,1500,2500'; if (-not $CaptureFrames) { $CaptureFrames = '1' } }
 foreach ($k in $More.Keys) { $settings[$k] = $More[$k] }
 & (Join-Path $PSScriptRoot 'bench.ps1') -Exe 'D:\My Project\School ADVANCED test on claude\game_scarlett_master.exe' `
-    -Label $Label -Run $Run -Seconds $Seconds -CaptureFrames $CaptureFrames -Keys $Keys -From $From -To $To -More $settings
+    -Label $Label -Run $Run -Seconds $Seconds -CaptureFrames $CaptureFrames -Keys $Keys -From $From -To $To -Victory $Victory -More $settings
